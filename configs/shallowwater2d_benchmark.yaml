@@ -1,0 +1,76 @@
+experiment_name: shallowwater2d_benchmark
+equation: ShallowWater_2D
+seeds: [123, 234, 345, 456, 567]
+
+shared:
+  training:
+    max_epochs: 100
+    learning_rate: 0.001
+  model:
+    params:
+      modes: 12
+      width: 32
+      periodic: false
+      padding: 2
+  data:
+    batch_size_train: 25
+    batch_size_test: 5
+
+experiments:
+  # -------------------------------------------------------------------------
+  # Baselines without residual connections
+  # -------------------------------------------------------------------------
+  - name: fno
+    model:
+      type: fno
+      params:
+        use_residual: false
+
+  - name: cape_fno
+    model:
+      type: cape_fno
+      params:
+        use_residual: false
+    sweep:
+      model.params.embedding_weight: [1e-4, 1e-6, 1e-8]
+
+  - name: hyper_fno
+    model:
+      type: hyper_fno
+      params:
+        use_residual: false
+
+  # -------------------------------------------------------------------------
+  # Methods with residual connections
+  # -------------------------------------------------------------------------
+  - name: res_fno
+    model:
+      type: fno
+      params:
+        use_residual: true
+
+  - name: res_cape_fno
+    model:
+      type: cape_fno
+      params:
+        use_residual: true
+    sweep:
+      model.params.embedding_weight: [1e-4, 1e-6, 1e-8]
+
+  - name: res_hyper_fno
+    model:
+      type: hyper_fno
+      params:
+        use_residual: true
+
+  - name: res_late_fusion_fno
+    model:
+      type: late_fusion
+      params:
+        library_type: polynomial
+        order_states: 1
+        order_parameters: 1
+        num_hidden: 4
+        use_residual: true
+    sweep:
+      model.params.sparsity_weight: [1e-4, 1e-5, 1e-6, 1e-7, 1e-8]

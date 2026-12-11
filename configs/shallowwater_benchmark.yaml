@@ -1,0 +1,156 @@
+experiment_name: shallowwater_benchmark
+equation: ShallowWater_1D
+seeds: [123, 234, 345, 456, 567]
+
+shared:
+  training:
+    max_epochs: 100
+    learning_rate: 0.001
+
+experiments:
+  # -------------------------------------------------------------------------
+  # Baselines without residual connections
+  # -------------------------------------------------------------------------
+  - name: fno
+    model:
+      type: fno
+      params:
+        modes: 16
+        width: 64
+        use_residual: false
+
+  - name: cape_fno
+    model:
+      type: cape_fno
+      params:
+        modes: 16
+        width: 64
+        use_residual: false
+    sweep:
+      model.params.embedding_weight: [1e-4, 1e-6, 1e-8]
+
+  - name: hyper_fno
+    model:
+      type: hyper_fno
+      params:
+        modes: 16
+        width: 64
+        use_residual: false
+
+  - name: cno
+    model:
+      type: cno
+      params:
+        use_residual: false
+
+  - name: deeponet
+    training:
+      max_epochs: 200
+    model:
+      type: deeponet
+      params:
+        resolution: 128
+        branch_hidden: 256
+        trunk_hidden: 128
+        branch_layers: 4
+        trunk_layers: 2
+        latent_features: 256
+        use_residual: false
+
+  # -------------------------------------------------------------------------
+  # Methods with residual connections
+  # -------------------------------------------------------------------------
+  - name: res_fno
+    model:
+      type: fno
+      params:
+        modes: 16
+        width: 64
+        use_residual: true
+
+  - name: res_cape_fno
+    model:
+      type: cape_fno
+      params:
+        modes: 16
+        width: 64
+        use_residual: true
+    sweep:
+      model.params.embedding_weight: [1e-4, 1e-6, 1e-8]
+
+  - name: res_hyper_fno
+    model:
+      type: hyper_fno
+      params:
+        modes: 16
+        width: 64
+        use_residual: true
+
+  - name: res_late_fusion_fno
+    model:
+      type: late_fusion
+      params:
+        operator: FNO
+        modes: 16
+        width: 64
+        num_hidden: 4
+        library_type: polynomial
+        order_states: 1
+        order_parameters: 1
+        use_residual: true
+    sweep:
+      model.params.sparsity_weight: [1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8]
+
+  - name: res_cno
+    model:
+      type: cno
+      params:
+        use_residual: true
+
+  - name: res_late_fusion_cno
+    model:
+      type: late_fusion
+      params:
+        operator: CNO
+        num_hidden: 4
+        library_type: polynomial
+        order_states: 1
+        order_parameters: 1
+        use_residual: true
+    sweep:
+      model.params.sparsity_weight: [1e-4, 1e-6, 1e-8]
+
+  - name: res_deeponet
+    training:
+      max_epochs: 200
+    model:
+      type: deeponet
+      params:
+        resolution: 128
+        branch_hidden: 256
+        trunk_hidden: 128
+        branch_layers: 4
+        trunk_layers: 2
+        latent_features: 256
+        use_residual: true
+
+  - name: res_late_fusion_deeponet
+    training:
+      max_epochs: 200
+    model:
+      type: late_fusion
+      params:
+        operator: deepOnet
+        resolution: 128
+        num_hidden: 4
+        library_type: polynomial
+        order_states: 1
+        order_parameters: 1
+        branch_hidden: 256
+        trunk_hidden: 128
+        branch_layers: 4
+        trunk_layers: 2
+        latent_features: 256
+        use_residual: true
+    sweep:
+      model.params.sparsity_weight: [1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8]

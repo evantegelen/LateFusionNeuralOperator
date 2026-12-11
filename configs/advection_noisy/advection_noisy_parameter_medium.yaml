@@ -1,0 +1,30 @@
+experiment_name: advection_noisy_parameter_medium
+equation: Advection
+seeds: [123, 234, 345, 456, 567]
+output_dir: outputs/advection_noisy
+shared:
+  model:
+    params:
+      modes: 16
+      width: 64
+      use_residual: true
+  training:
+    max_epochs: 100
+    learning_rate: 0.001
+  data:
+    data_dir: data/Advection_noisy/parameter_medium
+experiments:
+- name: fno_default
+  model:
+    type: fno
+    params:
+      use_residual: true
+- name: late_fusion_sparsity_sweep
+  model:
+    type: late_fusion
+    params:
+      num_hidden: 2
+      library_type: simple
+      use_residual: true
+  sweep:
+    model.params.sparsity_weight: [1e-8]

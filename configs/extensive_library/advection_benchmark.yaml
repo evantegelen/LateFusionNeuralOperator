@@ -1,0 +1,21 @@
+experiment_name: advection_extensive
+equation: Advection
+seeds: [123, 234, 345, 456, 567]
+
+shared:
+  training:
+    max_epochs: 100
+    learning_rate: 0.001
+
+experiments:
+  - name: late_fusion_fno
+    model:
+      type: late_fusion
+      params:
+        operator: FNO
+        modes: 16
+        width: 64
+        num_hidden: 4
+        library_type: extensive
+    sweep:
+      model.params.sparsity_weight: [1e-3, 1e-5, 1e-7]

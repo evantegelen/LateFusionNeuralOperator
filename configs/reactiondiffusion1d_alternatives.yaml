@@ -1,0 +1,35 @@
+experiment_name: reactiondiffusion1d_alternatives
+equation: ReactionDiffusion_1D
+seeds: [123, 234, 345, 456, 567]
+
+shared:
+  training:
+    max_epochs: 100
+    learning_rate: 0.001
+  model:
+    params:
+      operator: FNO
+      modes: 16
+      width: 64
+      num_hidden: 2
+      sparsity_weight: 0.0001
+      use_residual: true
+
+experiments:
+  - name: late_fusion_fno_attention
+    model:
+      type: late_fusion
+      params:
+        library_type: cross_attention
+
+  - name: late_fusion_fno_bilinear
+    model:
+      type: late_fusion
+      params:
+        library_type: bilinear
+
+  - name: late_fusion_fno_mlp
+    model:
+      type: late_fusion
+      params:
+        library_type: mlp

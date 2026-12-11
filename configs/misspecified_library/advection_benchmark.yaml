@@ -1,0 +1,51 @@
+experiment_name: advection_misspecified
+equation: Advection
+seeds: [123, 234, 345, 456, 567]
+
+shared:
+  training:
+    max_epochs: 100
+    learning_rate: 0.001
+
+experiments:
+  # -------------------------------------------------------------------------
+  # 1. Misspecified Case 1: Additive Library
+  # Omits multiplicative cross-interactions between hidden states and parameters.
+  # Structural form: f(h(x)) + g(beta)
+  # -------------------------------------------------------------------------
+  - name: late_fusion_fno_additive
+    model:
+      type: late_fusion
+      params:
+        operator: FNO
+        modes: 16
+        width: 64
+        num_hidden: 2
+        library_type: additive
+        order_states: 1
+        order_parameters: 1
+    sweep:
+      # Corrected to new formulation: equivalent to old [1e-4, 1e-5, 1e-6]^2
+      model.params.sparsity_weight: [1e-8, 1e-10, 1e-12]
+
+  # -------------------------------------------------------------------------
+  # 2. Misspecified Case 2: Higher-Order Dependence Library
+  # Excludes the true first-order (linear) parameter dependence (beta).
+  # Only retains higher-order (quadratic beta^2) dependence and its cross-interactions.
+  # -------------------------------------------------------------------------
+  - name: late_fusion_fno_higher_order
+    model:
+      type: late_fusion
+      params:
+        operator: FNO
+        modes: 16
+        width: 64
+        num_hidden: 2
+        library_type: higher_order
+        order_states: 1
+        min_order_parameters: 2
+        max_order_parameters: 2
+        include_interactions: true
+    sweep:
+      # Corrected to new formulation: equivalent to old [1e-4, 1e-5, 1e-6]^2
+      model.params.sparsity_weight: [1e-8, 1e-10, 1e-12]
